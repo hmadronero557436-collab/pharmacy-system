@@ -117,4 +117,8 @@
             </section>
         @endif
     </div>
+
+    <div class="pointer-events-none fixed inset-x-0 bottom-4 flex justify-end px-6 lg:px-8">
+        <span class="text-[11px] uppercase tracking-[0.35em] text-white/15">harvey madronero</span>
+    </div>
 </x-app-layout>

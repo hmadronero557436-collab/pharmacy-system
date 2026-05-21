@@ -20,7 +20,13 @@ class AdminDashboardController extends Controller
             abort(403);
         }
 
+        // If expired stocks exist, send the admin directly to the expired medicines view.
+        if (MedicineStock::where('expiry_date', '<', now()->startOfDay())->exists()) {
+            return redirect()->route('admin.expired-medicines');
+        }
+
         // Get statistics
+        $totalUsers = User::count();
         $totalPharmacists = User::where('role', 'pharmacist')->count();
         $totalMedicines = Medicine::count();
         $openDiscrepancies = DiscrepancyAlert::where('status', 'open')->count();
@@ -52,8 +58,30 @@ class AdminDashboardController extends Controller
         // Get recent activity
         $recentActivity = AuditLog::with('user')
             ->latest()
-            ->limit(10)
+            ->limit(6)
             ->get();
+
+        // Group recent activity by user so the dashboard stays clean
+        $recentActivityUsers = AuditLog::with('user')
+            ->latest()
+            ->limit(50)
+            ->get()
+            ->filter(fn ($log) => $log->user !== null)
+            ->groupBy('user_id')
+            ->map(function ($logs) {
+                $latestLog = $logs->sortByDesc('created_at')->first();
+
+                return (object) [
+                    'user' => $latestLog->user,
+                    'lastLog' => $latestLog,
+                    'eventCount' => $logs->count(),
+                    'hasNewActivity' => $latestLog->created_at->greaterThan(now()->subHour()),
+                ];
+            })
+            ->sortByDesc('lastLog.created_at')
+            ->take(6);
+
+        $newActivityCount = AuditLog::where('created_at', '>=', now()->subHour())->count();
 
         // Get open discrepancies
         $recentDiscrepancies = DiscrepancyAlert::with('medicine.pharmacist')
@@ -73,11 +101,12 @@ class AdminDashboardController extends Controller
                     });
             })
             ->latest('created_at')
-            ->limit(10)
-            ->get();
+            ->paginate(5);
 
-        // Get recently joined pharmacists
+        // Get recently joined pharmacists with their medicine counts and quantity totals
         $recentPharmacists = User::where('role', 'pharmacist')
+            ->withCount('medicines')
+            ->withSum('medicineStocks', 'quantity')
             ->latest('created_at')
             ->limit(5)
             ->get();
@@ -105,12 +134,15 @@ class AdminDashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', [
+            'totalUsers' => $totalUsers,
             'totalPharmacists' => $totalPharmacists,
             'totalMedicines' => $totalMedicines,
             'openDiscrepancies' => $openDiscrepancies,
             'criticalDiscrepancies' => $criticalDiscrepancies,
             'pharmacists' => $pharmacists,
             'recentActivity' => $recentActivity,
+            'recentActivityUsers' => $recentActivityUsers,
+            'newActivityCount' => $newActivityCount,
             'recentDiscrepancies' => $recentDiscrepancies,
             'recentMedicines' => $recentMedicines,
             'recentPharmacists' => $recentPharmacists,

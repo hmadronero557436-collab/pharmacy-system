@@ -8,6 +8,9 @@
             <div>
                 <h1 class="text-3xl font-bold text-gray-900">{{ $pharmacist->name }}'s Activity</h1>
                 <p class="text-gray-600 mt-2">Pharmacist profile and medicine history</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    {{ $totalStockEntries > 0 ? 'This pharmacist has added stock entries.' : 'This pharmacist has not added any stock entries yet.' }}
+                </p>
             </div>
             <a href="{{ route('admin.dashboard') }}" class="text-cyan-600 hover:text-cyan-900 font-medium">
                 ← Back to Dashboard
@@ -23,6 +26,10 @@
             <div class="bg-white rounded-lg shadow p-6">
                 <p class="text-gray-600 text-sm font-medium">Total Quantity Added</p>
                 <p class="text-3xl font-bold text-slate-900 mt-2">{{ number_format($totalQuantityAdded) }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-gray-600 text-sm font-medium">Stock Entries Recorded</p>
+                <p class="text-3xl font-bold text-slate-900 mt-2">{{ number_format($totalStockEntries) }}</p>
             </div>
             <div class="bg-white rounded-lg shadow p-6">
                 <p class="text-gray-600 text-sm font-medium">Total Quantity Ordered</p>

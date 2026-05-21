@@ -60,6 +60,7 @@
             <x-text-input id="admin_code" class="block mt-1 w-full" type="password" name="admin_code" autocomplete="new-password" />
             <x-input-error :messages="$errors->get('admin_code')" class="mt-2" />
             <p class="mt-2 text-sm text-slate-400">Enter the admin registration code only when signing up as an admin.</p>
+            <p class="mt-1 text-xs text-slate-500">Hint: the default admin registration code is <span class="font-semibold text-slate-700">password</span>.</p>
         </div>
 
         <div class="flex items-center justify-end mt-4">

@@ -44,6 +44,7 @@ class PharmacistHistoryController extends Controller
         $totalMedicinesAdded = $pharmacist->medicines()->count();
         // Calculate total quantity from stocks added by this pharmacist
         $totalQuantityAdded = $pharmacist->medicineStocks()->sum('quantity');
+        $totalStockEntries = $pharmacist->medicineStocks()->count();
         $totalQuantityOrdered = 0; // Quantity ordered is now tracked in MedicineOrder, not here
         $openDiscrepancies = $pharmacist->getOpenDiscrepanciesCount();
         $totalDiscrepancyAmount = DiscrepancyAlert::whereHas('medicine', function ($query) use ($pharmacist) {
@@ -60,6 +61,7 @@ class PharmacistHistoryController extends Controller
             'activityLog' => $activityLog,
             'totalMedicinesAdded' => $totalMedicinesAdded,
             'totalQuantityAdded' => $totalQuantityAdded,
+            'totalStockEntries' => $totalStockEntries,
             'totalQuantityOrdered' => $totalQuantityOrdered,
             'openDiscrepancies' => $openDiscrepancies,
             'totalDiscrepancyAmount' => $totalDiscrepancyAmount,

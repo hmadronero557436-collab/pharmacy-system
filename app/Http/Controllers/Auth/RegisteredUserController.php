@@ -32,13 +32,15 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'string', 'in:pharmacist,admin'],
+            'role' => ['nullable', 'string', 'in:pharmacist,admin'],
             'admin_code' => ['nullable', 'string'],
         ]);
 
-        if ($request->role === 'admin' && $request->admin_code !== env('ADMIN_REGISTRATION_CODE', 'secret-admin')) {
+        $role = $request->input('role', 'pharmacist');
+
+        if ($role === 'admin' && $request->input('admin_code') !== env('ADMIN_REGISTRATION_CODE', 'password')) {
             throw ValidationException::withMessages([
                 'admin_code' => 'The admin registration code is invalid.',
             ]);
@@ -48,7 +50,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => $role,
         ]);
 
         event(new Registered($user));
